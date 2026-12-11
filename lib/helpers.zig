@@ -368,6 +368,62 @@ pub fn rem(a: anytype, b: anytype) ArithmeticConversion(@TypeOf(a), @TypeOf(b)) 
     }
 }
 
+/// The type that C gives to `a | b`, `a ^ b` and `a & b`, which is that of
+/// the usual arithmetic conversions. An operand with no type of its own,
+/// such as a character literal, counts as an `int`. Operands that are not
+/// integers, such as vectors, keep the type that Zig's operator gives them.
+pub fn BitwiseConversion(comptime A: type, comptime B: type) type {
+    if (A == comptime_int and B == comptime_int) return comptime_int;
+    if (!isBitwiseInteger(A) or !isBitwiseInteger(B)) return @TypeOf(@as(A, undefined), @as(B, undefined));
+    // An integer wider than every C type has no rank, and converts to itself.
+    if (A == B and A != bool and @bitSizeOf(A) >= @bitSizeOf(c_int)) return A;
+    return ArithmeticConversion(
+        if (A == comptime_int) c_int else A,
+        if (B == comptime_int) c_int else B,
+    );
+}
+
+fn isBitwiseInteger(comptime T: type) bool {
+    return switch (@typeInfo(T)) {
+        .int, .comptime_int, .bool => true,
+        else => false,
+    };
+}
+
+/// Converts an operand of `|`, `^` or `&` to the type of the result. That
+/// type is never narrower than the operand's, and a negative number keeps
+/// its bits in an unsigned one, as in C.
+inline fn bitwiseOperand(comptime ResType: type, operand: anytype) ResType {
+    const dest = switch (@typeInfo(ResType)) {
+        .int => |int| int,
+        else => return operand,
+    };
+    switch (@typeInfo(@TypeOf(operand))) {
+        .bool => return @intFromBool(operand),
+        .comptime_int => {
+            if (operand >= 0) return operand;
+            return @bitCast(@as(@Int(.signed, dest.bits), operand));
+        },
+        .int => |source| return @bitCast(@as(@Int(source.signedness, dest.bits), operand)),
+        else => return operand,
+    }
+}
+
+pub inline fn bitOr(a: anytype, b: anytype) BitwiseConversion(@TypeOf(a), @TypeOf(b)) {
+    const ResType = BitwiseConversion(@TypeOf(a), @TypeOf(b));
+    return bitwiseOperand(ResType, a) | bitwiseOperand(ResType, b);
+}
+
+pub inline fn bitXor(a: anytype, b: anytype) BitwiseConversion(@TypeOf(a), @TypeOf(b)) {
+    const ResType = BitwiseConversion(@TypeOf(a), @TypeOf(b));
+    return bitwiseOperand(ResType, a) ^ bitwiseOperand(ResType, b);
+}
+
+pub inline fn bitAnd(a: anytype, b: anytype) BitwiseConversion(@TypeOf(a), @TypeOf(b)) {
+    const ResType = BitwiseConversion(@TypeOf(a), @TypeOf(b));
+    return bitwiseOperand(ResType, a) & bitwiseOperand(ResType, b);
+}
+
 /// A 2-argument function-like macro defined as #define FOO(A, B) (A)(B)
 /// could be either: cast B to A, or call A with the value B.
 pub fn CAST_OR_CALL(a: anytype, b: anytype) switch (@typeInfo(@TypeOf(a))) {

@@ -220,6 +220,69 @@ test ArithmeticConversion {
     try Test.checkPromotion(usize, c_int, c_ulong);
 }
 
+const BitwiseConversion = helpers.BitwiseConversion;
+
+test BitwiseConversion {
+    // Promotions not necessarily the same for other platforms
+    if (builtin.target.cpu.arch != .x86_64 or builtin.target.os.tag != .linux) return error.SkipZigTest;
+
+    const Test = struct {
+        /// Order of operands should not matter for the conversions
+        fn checkConversion(comptime A: type, comptime B: type, comptime Expected: type) !void {
+            try std.testing.expect(BitwiseConversion(A, B) == Expected);
+            try std.testing.expect(BitwiseConversion(B, A) == Expected);
+        }
+    };
+
+    try Test.checkConversion(c_int, c_uint, c_uint);
+    try Test.checkConversion(c_int, c_int, c_int);
+    try Test.checkConversion(u8, u8, c_int);
+    try Test.checkConversion(bool, bool, c_int);
+    try Test.checkConversion(u1, c_uint, c_uint);
+    try Test.checkConversion(c_uint, c_long, c_long);
+
+    // A character literal is an int.
+    try Test.checkConversion(comptime_int, comptime_int, comptime_int);
+    try Test.checkConversion(comptime_int, c_uint, c_uint);
+    try Test.checkConversion(comptime_int, u8, c_int);
+    try Test.checkConversion(comptime_int, c_ulong, c_ulong);
+
+    // No C type is as wide as these, and Zig's operator takes them.
+    try Test.checkConversion(u128, u128, u128);
+    try Test.checkConversion(@Vector(4, u8), @Vector(4, u8), @Vector(4, u8));
+}
+
+test "bitOr, bitXor and bitAnd" {
+    var minus_one: c_int = -1;
+    var high: c_uint = 0x80000000;
+    var byte: u8 = 0xF0;
+    var yes = true;
+    _ = .{ &minus_one, &high, &byte, &yes };
+
+    // A signed operand keeps its bits beside an unsigned one.
+    try testing.expectEqual(@as(c_uint, 0xFFFFFFFF), helpers.bitOr(minus_one, high));
+    try testing.expectEqual(@as(c_uint, 0x7FFFFFFF), helpers.bitXor(minus_one, high));
+    try testing.expectEqual(@as(c_uint, 0x80000000), helpers.bitAnd(minus_one, high));
+    try testing.expectEqual(@as(c_uint, 0xFFFFFFFF), helpers.bitOr(-1, high));
+
+    // A narrow operand widens with its own sign.
+    try testing.expectEqual(@as(c_int, 0xF1), helpers.bitOr(byte, yes));
+    try testing.expectEqual(@as(c_int, 0xF0), helpers.bitAnd(byte, minus_one));
+    try testing.expectEqual(@as(c_int, 0x141), helpers.bitOr('A', @as(c_int, 0x100)));
+
+    // Operands known at compile time give a result known at compile time.
+    const tag = helpers.bitOr(@as(c_int, 0xF8), @as(c_uint, 'D') << 24);
+    comptime std.debug.assert(tag == 0x440000F8);
+    comptime std.debug.assert(helpers.bitXor(6, 3) == 5);
+
+    var wide: u128 = 1 << 100;
+    _ = &wide;
+    try testing.expectEqual(@as(u128, (1 << 100) | 1), helpers.bitOr(wide, @as(u128, 1)));
+
+    const vector: @Vector(4, u8) = .{ 1, 2, 4, 8 };
+    try testing.expectEqual(@as(@Vector(4, u8), .{ 1, 0, 4, 0 }), helpers.bitAnd(vector, @as(@Vector(4, u8), @splat(5))));
+}
+
 const F_SUFFIX = helpers.F_SUFFIX;
 
 test F_SUFFIX {

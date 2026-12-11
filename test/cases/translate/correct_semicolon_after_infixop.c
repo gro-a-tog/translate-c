@@ -3,7 +3,7 @@
 
 // translate
 //
-// pub inline fn __ferror_unlocked_body(_fp: anytype) @TypeOf((_fp.*._flags & _IO_ERR_SEEN) != @as(c_int, 0)) {
+// pub inline fn __ferror_unlocked_body(_fp: anytype) @TypeOf(__helpers.bitAnd(_fp.*._flags, _IO_ERR_SEEN) != @as(c_int, 0)) {
 //     _ = &_fp;
-//     return (_fp.*._flags & _IO_ERR_SEEN) != @as(c_int, 0);
+//     return __helpers.bitAnd(_fp.*._flags, _IO_ERR_SEEN) != @as(c_int, 0);
 // }

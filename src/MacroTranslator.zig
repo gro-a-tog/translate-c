@@ -714,7 +714,7 @@ fn parseCBitOrExpr(mt: *MacroTranslator, scope: *Scope) ParseError!ZigNode {
     while (mt.eat(.pipe)) {
         const lhs = try mt.macroIntFromBool(node);
         const rhs = try mt.macroIntFromBool(try mt.parseCBitXorExpr(scope));
-        node = try ZigTag.bit_or.create(mt.t.arena, .{ .lhs = lhs, .rhs = rhs });
+        node = try mt.t.createHelperCallNode(.bitOr, &.{ lhs, rhs });
     }
     return node;
 }
@@ -724,7 +724,7 @@ fn parseCBitXorExpr(mt: *MacroTranslator, scope: *Scope) ParseError!ZigNode {
     while (mt.eat(.caret)) {
         const lhs = try mt.macroIntFromBool(node);
         const rhs = try mt.macroIntFromBool(try mt.parseCBitAndExpr(scope));
-        node = try ZigTag.bit_xor.create(mt.t.arena, .{ .lhs = lhs, .rhs = rhs });
+        node = try mt.t.createHelperCallNode(.bitXor, &.{ lhs, rhs });
     }
     return node;
 }
@@ -734,7 +734,7 @@ fn parseCBitAndExpr(mt: *MacroTranslator, scope: *Scope) ParseError!ZigNode {
     while (mt.eat(.ampersand)) {
         const lhs = try mt.macroIntFromBool(node);
         const rhs = try mt.macroIntFromBool(try mt.parseCEqExpr(scope));
-        node = try ZigTag.bit_and.create(mt.t.arena, .{ .lhs = lhs, .rhs = rhs });
+        node = try mt.t.createHelperCallNode(.bitAnd, &.{ lhs, rhs });
     }
     return node;
 }

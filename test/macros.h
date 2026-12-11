@@ -103,3 +103,11 @@ int too_short(unsigned short i) {
 
 #define in_macro() \
 	too_short(0xF000)
+
+#define MKTAG(a,b,c,d) ((a) | ((b) << 8) | ((c) << 16) | ((unsigned)(d) << 24))
+#define FFERRTAG(a, b, c, d) (-(int)MKTAG(a, b, c, d))
+#define TAG_FROM_CHARS FFERRTAG('E','O','F',' ')
+#define TAG_FROM_INT FFERRTAG(0xF8,'D','E','C')
+#define LOW_BYTE(x) ((x) & 0xFFu)
+#define TOP_BIT_FLIPPED(x) ((x) ^ 0x80000000u)
+#define FLAGS_TOGETHER (0x01 | 0x10 | 0x100)

@@ -46,22 +46,22 @@
 //     _ = &@"return";
 //     return __helpers.rem(@"return", @as(c_int, 2));
 // }
-// pub inline fn UNWRAPPED_RETURN(@"return": anytype) @TypeOf(@"return" ^ @as(c_int, 0x7F)) {
+// pub inline fn UNWRAPPED_RETURN(@"return": anytype) @TypeOf(__helpers.bitXor(@"return", @as(c_int, 0x7F))) {
 //     _ = &@"return";
-//     return @"return" ^ @as(c_int, 0x7F);
+//     return __helpers.bitXor(@"return", @as(c_int, 0x7F));
 // }
 // pub inline fn WITH_TWO_PARAMETERS(signed: anytype, x: anytype) @TypeOf((signed + x) + @as(c_int, 9)) {
 //     _ = &signed;
 //     _ = &x;
 //     return (signed + x) + @as(c_int, 9);
 // }
-// pub inline fn GUARDED_ALIGNOF(_Alignof: anytype) @TypeOf(_Alignof & @as(c_int, 0x55)) {
+// pub inline fn GUARDED_ALIGNOF(_Alignof: anytype) @TypeOf(__helpers.bitAnd(_Alignof, @as(c_int, 0x55))) {
 //     _ = &_Alignof;
-//     return _Alignof & @as(c_int, 0x55);
+//     return __helpers.bitAnd(_Alignof, @as(c_int, 0x55));
 // }
-// pub inline fn UNGUARDED_ALIGNOF(_Alignof: anytype) @TypeOf(_Alignof | @as(c_int, 0x80)) {
+// pub inline fn UNGUARDED_ALIGNOF(_Alignof: anytype) @TypeOf(__helpers.bitOr(_Alignof, @as(c_int, 0x80))) {
 //     _ = &_Alignof;
-//     return _Alignof | @as(c_int, 0x80);
+//     return __helpers.bitOr(_Alignof, @as(c_int, 0x80));
 // }
 // pub inline fn GUARDED_SIZEOF(sizeof: anytype) @TypeOf(sizeof == @as(c_int, 64)) {
 //     _ = &sizeof;

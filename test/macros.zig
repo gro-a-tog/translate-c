@@ -187,3 +187,21 @@ test "condexpr macro" {
 test "int constant promotion to too large type" {
     try expectEqual(@as(c_int, 0xF000), macros.in_macro());
 }
+
+test "bitwise operators convert a signed and an unsigned operand as C does" {
+    try expectEqual(@as(c_int, -0x20464f45), macros.TAG_FROM_CHARS);
+    try expectEqual(@as(c_int, -0x434544f8), macros.TAG_FROM_INT);
+
+    var x: c_int = -1;
+    _ = &x;
+    try expect(@TypeOf(macros.MKTAG(x, 'D', 'E', 'C')) == c_uint);
+    try expectEqual(@as(c_uint, 0xffffffff), macros.MKTAG(x, 'D', 'E', 'C'));
+    try expectEqual(@as(c_uint, 0xff), macros.LOW_BYTE(x));
+    try expectEqual(@as(c_uint, 0x7fffffff), macros.TOP_BIT_FLIPPED(x));
+
+    try expect(@TypeOf(macros.FLAGS_TOGETHER) == c_int);
+    const buffer: [macros.FLAGS_TOGETHER]u8 = undefined;
+    try expectEqual(0x111, buffer.len);
+    const low: [macros.LOW_BYTE(@as(c_int, 0x103))]u8 = undefined;
+    try expectEqual(3, low.len);
+}
