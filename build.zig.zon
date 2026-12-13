@@ -5,12 +5,12 @@
 
     .fingerprint = 0x1c84f6455a54f043, // Changing this has security and trust implications.
 
-    .minimum_zig_version = "0.18.0-dev.1727+dc7c69682",
+    .minimum_zig_version = "0.18.0-dev.1823+397917c62",
 
     .dependencies = .{
         .aro = .{
-            .url = "git+https://github.com/gro-a-tog/arocc#73e6491c98fac70a2f375c7f8a1d9627327db85c",
-            .hash = "aro-0.2.0-dev-zsf-JSD1QoLJOQBmvKiRr1mEJnnk73R00BR3SVYvbhaHSANz",
+            .url = "git+https://github.com/gro-a-tog/arocc#b799547d4d4b807cf6d49e064f72c274a4bc24ce",
+            .hash = "aro-0.2.0-dev-zsf-JSD1Qi_KOQAcGfUj6WMlVJO6u0fUrBfN6PZGR2PDWoFm",
         },
     },
 

@@ -44,6 +44,7 @@ pub fn main(init: process.Init) !void {
         .output = .{ .to_writer = .{
             .mode = Io.Terminal.Mode.detect(io, stderr.file, false, false) catch .no_color,
             .writer = &stderr.interface,
+            .style = .reset,
         } },
     };
 
