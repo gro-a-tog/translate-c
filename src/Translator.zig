@@ -2570,7 +2570,17 @@ fn transCastExpr(
 
             const sub_expr_node = try t.transExpr(scope, cast.operand, .usedAs(t, dest_qt));
             const ref = try ZigTag.address_of.create(t.arena, sub_expr_node);
-            const align_cast = try ZigTag.align_cast.create(t.arena, ref);
+            // An array that is a member of a record reached through a
+            // pointer to const, or of a const record, is const in Zig. The
+            // pointer it decays to has no qualifier in aro's tree, so the
+            // cast to it must drop the one Zig sees.
+            const base_is_const = switch (cast.operand.get(t.tree)) {
+                .member_access_ptr_expr => |access| access.base.qt(t.tree).childType(t.comp).@"const",
+                .member_access_expr => |access| access.base.qt(t.tree).@"const",
+                else => false,
+            };
+            const source = if (base_is_const and !child_qt.@"const") try ZigTag.const_cast.create(t.arena, ref) else ref;
+            const align_cast = try ZigTag.align_cast.create(t.arena, source);
             break :array_to_pointer try ZigTag.ptr_cast.create(t.arena, align_cast);
         },
         .int_to_pointer => int_to_pointer: {
