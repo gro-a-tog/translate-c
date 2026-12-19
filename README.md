@@ -1,5 +1,25 @@
 # Translate-C
 
+This is a fork of [translate-c](https://codeberg.org/ziglang/translate-c) that
+keeps it building with Zig master and fixes two translation bugs. It is
+upstream commit f1e5f2a with these changes, and it depends on the
+[arocc fork](https://github.com/gro-a-tog/arocc), which builds with the same
+Zig. It is tested with Zig 0.18.0-dev.1823+397917c62, the minimum version in
+`build.zig.zon`. Fetch the `zig-master` branch:
+`zig fetch --save git+https://github.com/gro-a-tog/translate-c#zig-master`.
+
+- **Bitwise operators in macros.** C converts the operands of `|`, `^` and `&`
+  to a common type, and Zig refuses to mix signed and unsigned operands.
+  Upstream emits Zig's operators unchanged, so a macro such as FFmpeg's
+  `FFERRTAG` fails to compile once translated. The fork emits calls to new
+  helpers, `bitOr`, `bitXor` and `bitAnd`, which apply C's usual arithmetic
+  conversions.
+- **Arrays in const records.** An array member of a const record, or of a
+  record reached through a const pointer, is const in Zig. When such an array
+  decays to a pointer, upstream's cast discards const, and Zig rejects it. The
+  fork adds `@constCast`, so PipeWire's `spa/param/audio/raw-utils.h` compiles
+  once translated.
+
 A Zig package for translating C code into Zig code, intended to replace
 `@cImport` and `zig translate-c`.
 
